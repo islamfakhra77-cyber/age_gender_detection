@@ -1,0 +1,25 @@
+{
+  "backbone": "efficientnet_b0",
+  "architecture": "efficientnet_b0",
+  "img_size": 224,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "age_scale": 100.0,
+  "min_age": 1,
+  "max_age": 100,
+  "dropout": 0.3,
+  "hidden_dim": 256,
+  "num_gender_classes": 2,
+  "class_mapping": {
+    "0": "Male",
+    "1": "Female"
+  }
+}

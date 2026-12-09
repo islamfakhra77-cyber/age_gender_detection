@@ -1,0 +1,10 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+db.sqlite3
+media/uploads/*
+media/results/*
+!media/uploads/.gitkeep
+!media/results/.gitkeep
+.vscode/

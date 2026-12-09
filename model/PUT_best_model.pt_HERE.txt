@@ -1,0 +1,6 @@
+Copy your trained model from Google Colab into this folder:
+
+    model/best_model.pt
+
+(Optionally also replace model_config.json with the one produced by the notebook.
+ best_model.pt already contains the same configuration, so the app works either way.)

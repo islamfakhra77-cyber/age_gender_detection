@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Results – Age and Gender Detection System{% endblock %}
+
+{% block content %}
+<div class="container pb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <h1 class="h3 mb-0"><i class="bi bi-clipboard-data me-2 text-primary"></i>Analysis results</h1>
+    <a href="{% url 'detection:home' %}#upload" class="btn btn-primary"><i class="bi bi-arrow-repeat me-1"></i>Analyse another image</a>
+  </div>
+
+  {% if no_faces %}
+    <div class="alert alert-warning shadow-sm" role="alert">
+      <h2 class="h5 alert-heading"><i class="bi bi-emoji-frown me-2"></i>No face detected</h2>
+      <p class="mb-2">We couldn't find a face in this image. Please try another photo and make sure that:</p>
+      <ul class="mb-0">
+        <li>the face is clearly visible and looking toward the camera,</li>
+        <li>the lighting is good and nothing covers the face,</li>
+        <li>the face is not too small in the picture.</li>
+      </ul>
+    </div>
+    <div class="card border-0 shadow-sm">
+      <div class="card-body text-center">
+        <img src="{{ original_url }}" class="img-fluid rounded result-image" alt="Uploaded image">
+      </div>
+    </div>
+
+  {% else %}
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">Detected faces</span>
+            <span class="badge text-bg-primary rounded-pill">{{ face_count }} face{{ face_count|pluralize }}</span>
+          </div>
+          <div class="card-body text-center">
+            <img src="{{ result_url }}" class="img-fluid rounded result-image" alt="Image with bounding boxes">
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="d-flex flex-column gap-3">
+          {% for face in faces %}
+          <div class="card border-0 shadow-sm face-card {% if face.low_confidence %}face-card-low{% endif %}">
+            <div class="card-body">
+              <div class="d-flex align-items-center gap-3">
+                <img src="{{ face.thumb }}" class="face-thumb rounded" alt="Face {{ face.number }}">
+                <div class="flex-grow-1">
+                  <h2 class="h5 mb-2">Face {{ face.number }}
+                    {% if face.low_confidence %}<span class="badge text-bg-warning ms-1">Low confidence</span>{% endif %}
+                  </h2>
+                  {% if face.low_confidence %}
+                    <div class="small text-muted mb-1">
+                      <i class="bi bi-exclamation-triangle text-warning me-1"></i>
+                      The result for this face may be wrong: {{ face.reasons|join:", " }}.
+                    </div>
+                    <div class="small text-muted">Raw estimate (do not rely on it): about {{ face.age }} years, {{ face.gender }}.</div>
+                  {% else %}
+                    <div class="mb-1"><i class="bi bi-hourglass-split text-primary me-1"></i>
+                      Estimated age: <strong>{{ face.age }} years</strong> <span class="text-muted small">(typical error &plusmn;5)</span></div>
+                    <div><i class="bi bi-gender-ambiguous text-primary me-1"></i>
+                      Predicted gender: <span class="badge text-bg-secondary">{{ face.gender }}</span></div>
+                  {% endif %}
+                </div>
+              </div>
+              <div class="mt-3">
+                <div class="d-flex justify-content-between small text-muted">
+                  <span>Gender confidence</span><span>{{ face.confidence }}%</span>
+                </div>
+                <div class="progress" role="progressbar" aria-label="Gender confidence"
+                     aria-valuenow="{{ face.confidence_int }}" aria-valuemin="0" aria-valuemax="100">
+                  <div class="progress-bar" style="width: {{ face.confidence_int }}%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <p class="small text-muted mt-3 mb-0">
+          <i class="bi bi-info-circle me-1"></i>Predictions are estimates produced by a machine-learning model and may not be accurate. Face detector: {{ detector }}.
+        </p>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

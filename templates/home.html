@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Age and Gender Detection System{% endblock %}
+
+{% block content %}
+<section class="hero text-white text-center py-5 mb-4">
+  <div class="container py-3">
+    <h1 class="display-5 fw-bold">Age and Gender Detection System</h1>
+    <p class="lead mx-auto hero-text">
+      Upload a photo and our deep learning model (MobileNetV2, trained on the UTKFace dataset)
+      will find every face, draw a bounding box around it and estimate the person's age and gender.
+    </p>
+    <a href="#upload" class="btn btn-light btn-lg px-4 mt-2"><i class="bi bi-cloud-arrow-up me-2"></i>Get started</a>
+  </div>
+</section>
+
+<div class="container" id="upload">
+  <div class="row g-4">
+
+    <div class="col-lg-7">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body p-4">
+          <h2 class="h4 mb-3"><i class="bi bi-image me-2 text-primary"></i>Upload an image</h2>
+
+          <form id="upload-form" method="post" action="{% url 'detection:predict' %}" enctype="multipart/form-data"
+                data-max-mb="{{ max_mb }}" novalidate>
+            {% csrf_token %}
+            {{ form.image }}
+
+            <div id="dropzone" class="dropzone text-center" tabindex="0" role="button"
+                 aria-label="Choose or drop an image">
+              <div id="dropzone-empty">
+                <i class="bi bi-cloud-arrow-up display-3 text-primary"></i>
+                <p class="mb-1 fw-semibold">Click to choose an image, or drag &amp; drop it here</p>
+                <p class="text-muted small mb-0">JPG, JPEG or PNG &middot; up to {{ max_mb }} MB</p>
+              </div>
+              <div id="preview-wrapper" class="d-none">
+                <img id="preview-image" class="img-fluid rounded preview-image" alt="Image preview">
+                <p id="file-name" class="small text-muted mt-2 mb-0"></p>
+              </div>
+            </div>
+
+            <div id="client-error" class="alert alert-danger d-none mt-3 mb-0" role="alert"></div>
+
+            <div class="d-grid d-sm-flex gap-2 mt-4">
+              <button type="submit" id="submit-btn" class="btn btn-primary btn-lg flex-grow-1" disabled>
+                <span id="submit-spinner" class="spinner-border spinner-border-sm me-2 d-none" role="status" aria-hidden="true"></span>
+                <i id="submit-icon" class="bi bi-search me-2"></i><span id="submit-text">Analyse image</span>
+              </button>
+              <button type="button" id="reset-btn" class="btn btn-outline-secondary btn-lg d-none">
+                <i class="bi bi-x-circle me-1"></i>Clear
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5" id="how-it-works">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body p-4">
+          <h2 class="h4 mb-3"><i class="bi bi-list-check me-2 text-primary"></i>How to use</h2>
+          <ol class="steps ps-3">
+            <li><strong>Choose a photo</strong> that contains one or more clear, front-facing faces.</li>
+            <li><strong>Click “Analyse image”</strong> and wait a moment while the model runs.</li>
+            <li><strong>Review the results:</strong> each face gets a number, an estimated age and a gender prediction with confidence.</li>
+          </ol>
+          <hr>
+          <h3 class="h6 text-uppercase text-muted">Tips for best results</h3>
+          <ul class="small text-muted ps-3 mb-0">
+            <li>Use good lighting and look straight at the camera.</li>
+            <li>Avoid sunglasses, masks or heavy shadows on the face.</li>
+            <li>Faces should be reasonably large in the picture.</li>
+            <li>Age is an <em>estimate</em> and can be off by several years.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
