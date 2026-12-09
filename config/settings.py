@@ -1,14 +1,21 @@
 """Django settings for the Age and Gender Detection System."""
+import os
 from pathlib import Path
 
 from django.contrib.messages import constants as message_constants
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# NOTE: Development settings only. Change SECRET_KEY / DEBUG before deploying.
-SECRET_KEY = "django-insecure-change-me-before-production"
-DEBUG = True
+# On Render these come from environment variables. Locally the defaults below are used.
+SECRET_KEY = os.environ.get("SECRET_KEY", "django-insecure-change-me-before-production")
+DEBUG = os.environ.get("DEBUG", "True") == "True"
+
 ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
+RENDER_EXTERNAL_HOSTNAME = os.environ.get("RENDER_EXTERNAL_HOSTNAME")  # set automatically by Render
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+    CSRF_TRUSTED_ORIGINS = [f"https://{RENDER_EXTERNAL_HOSTNAME}"]
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -22,6 +29,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",   # serves CSS/JS in production
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -68,6 +76,12 @@ USE_TZ = True
 # Static and media files
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / "staticfiles"   # collectstatic copies the files here on Render
+
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+}
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
@@ -93,7 +107,7 @@ LOGGING = {
 }
 
 # --- Face detection and low-confidence fallback ---------------------------
-FACE_DETECTOR = "mtcnn"          # "mtcnn" (falls back to Haar if not installed) or "haar"
+FACE_DETECTOR = os.environ.get("FACE_DETECTOR", "mtcnn")          # "mtcnn" (falls back to Haar if not installed) or "haar"
 DETECTION_MIN_SCORE = 0.90       # MTCNN faces below this score are ignored
 MIN_FACE_PX = 64                 # faces smaller than this (width or height) are flagged
 GENDER_CONFIDENCE_MIN = 0.70     # gender probability below this -> low confidence

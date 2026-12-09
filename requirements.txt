@@ -1,11 +1,12 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
 Django>=4.2,<5.3
-torch>=2.0.0
-torchvision>=0.15.0
-opencv-python>=4.8.0,<5
-numpy>=1.24.0
+gunicorn
+whitenoise
+torch
+torchvision
+opencv-python-headless>=4.8.0,<4.12
+numpy>=1.24.0,<2
 Pillow>=10.0.0
 requests
 tqdm
-# Face detector (MTCNN) is installed separately WITHOUT its pinned dependencies:
-#     pip install facenet-pytorch --no-deps
-# If it is missing, the app automatically falls back to the Haar Cascade detector.
+# facenet-pytorch (MTCNN) is installed in build.sh with --no-deps
